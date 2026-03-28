@@ -2,9 +2,13 @@ import re
 from urllib.parse import urlencode
 
 from selenium import webdriver
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    StaleElementReferenceException,
+)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.options import Options
-from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import WebDriverWait
 
 
@@ -14,7 +18,7 @@ def build_homes_url(city: str, state: str, filters: dict) -> str:
     return f"https://www.homes.com/{city.lower()}-{state.lower()}/{path}?{query_string}"
 
 
-def extract_details(details_elements):
+def extract_details(details_elements: list) -> tuple:
     beds = baths = sqft = None
     for item in details_elements:
         text = item.text.strip()
@@ -27,7 +31,7 @@ def extract_details(details_elements):
     return beds, baths, sqft
 
 
-def fetch_homes_listings(city: str, state: str, filters: dict):
+def fetch_homes_listings(city: str, state: str, filters: dict) -> list[dict]:
     url = build_homes_url(city, state, filters)
 
     options = Options()
@@ -38,9 +42,9 @@ def fetch_homes_listings(city: str, state: str, filters: dict):
         driver.get(url)
 
         WebDriverWait(driver, 10).until(
-            EC.presence_of_all_elements_located(
-                (By.CLASS_NAME, "for-sale-content-container")
-            )
+            expected_conditions.presence_of_all_elements_located(
+                (By.CLASS_NAME, "for-sale-content-container"),
+            ),
         )
 
         homes = []
@@ -52,7 +56,8 @@ def fetch_homes_listings(city: str, state: str, filters: dict):
                 pattern = r"[^0-9.]"
                 price = float(re.sub(pattern, "", price))
                 details_list = c.find_element(
-                    By.CLASS_NAME, "detailed-info-container"
+                    By.CLASS_NAME,
+                    "detailed-info-container",
                 ).find_elements(By.TAG_NAME, "li")
                 beds, baths, sqft = extract_details(details_list)
 
@@ -60,7 +65,8 @@ def fetch_homes_listings(city: str, state: str, filters: dict):
                 agent = c.find_element(By.CLASS_NAME, "agent-name").text.strip()
                 agency = c.find_element(By.CLASS_NAME, "agency-name").text.strip()
                 description = c.find_element(
-                    By.CLASS_NAME, "property-description"
+                    By.CLASS_NAME,
+                    "property-description",
                 ).text.strip()
 
                 homes.append(
@@ -73,10 +79,15 @@ def fetch_homes_listings(city: str, state: str, filters: dict):
                         "agent": agent,
                         "agency": agency,
                         "description": description,
-                    }
+                    },
                 )
 
-            except Exception:
+            except (
+                NoSuchElementException,
+                StaleElementReferenceException,
+                ValueError,
+            ) as e:
+                print(f"Failed fetching homes with: {e}")
                 continue
 
     return homes

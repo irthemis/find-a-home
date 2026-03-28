@@ -1,6 +1,6 @@
 import csv
-import os
-from datetime import date
+import time
+from pathlib import Path
 
 from mortgage_tools.rates import (
     calculate_monthly_payment,
@@ -10,14 +10,14 @@ from mortgage_tools.rates import (
 from real_estate.homes import fetch_homes_listings
 
 
-def write_homes_to_csv(homes, path):
-    path = os.path.expanduser(path)
+def write_homes_to_csv(homes: list, path: str) -> None:
+    path = Path.path.expanduser(path)
     # Add ISO date prefix to filename
-    today = date.today().isoformat()
-    dir_name, base_name = os.path.split(path)
+    today: time = time.today().isoformat()
+    dir_name, base_name = Path.path.split(path)
     new_base = f"{today}_{base_name}"
-    new_path = os.path.join(dir_name, new_base) if dir_name else new_base
-    with open(new_path, "w", newline="") as csv_file:
+    new_path = Path.path.join(dir_name, new_base) if dir_name else new_base
+    with Path.open(new_path, "w", newline="") as csv_file:
         writer = csv.DictWriter(csv_file, fieldnames=homes[0].keys())
         writer.writeheader()
         writer.writerows(homes)
@@ -45,7 +45,9 @@ if __name__ == "__main__":
     for home in homes:
         home_principal = get_mortgage_principal(home["price"], down_payment_percentage)
         home["monthly_mortgage"] = calculate_monthly_payment(
-            home_principal.get("principal"), mortgage_rate, mortgage_years
+            home_principal.get("principal"),
+            mortgage_rate,
+            mortgage_years,
         )
         home["down_payment"] = home_principal.get("down_payment")
 
