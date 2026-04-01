@@ -12,3 +12,6 @@ dev = [
     "ruff>=0.15.7",
     "selenium>=4.41.0",
 ]
+
+[tool.mypy]
+strict = true

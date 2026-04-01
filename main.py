@@ -11,13 +11,13 @@ from real_estate.homes import fetch_homes_listings
 
 
 def write_homes_to_csv(homes: list, path: str) -> None:
-    path = Path.path.expanduser(path)
+    resolved_path = Path(path).expanduser()
     # Add ISO date prefix to filename
-    today: time = time.today().isoformat()
-    dir_name, base_name = Path.path.split(path)
+    today: str = time.strftime("%Y-%m-%d")
+    dir_name, base_name = resolved_path.parent, resolved_path.name
     new_base = f"{today}_{base_name}"
-    new_path = Path.path.join(dir_name, new_base) if dir_name else new_base
-    with Path.open(new_path, "w", newline="") as csv_file:
+    new_path = dir_name.joinpath(new_base) if dir_name else Path(new_base)
+    with new_path.open("w", newline="") as csv_file:
         writer = csv.DictWriter(csv_file, fieldnames=homes[0].keys())
         writer.writeheader()
         writer.writerows(homes)
