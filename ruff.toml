@@ -1,0 +1,45 @@
+target-version = "py314"
+line-length = 120
+
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # Pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "UP",   # pyupgrade
+    "ARG",  # flake8-unused-arguments
+    "PT",   # flake8-pytest-style
+    "SIM",  # flake8-simplify
+    "RUF",  # Ruff-specific rules
+    "D",    # pydocstyle
+    "S",    # flake8-bandit
+]
+ignore = [
+    "E501",  # line too long (handled by formatter)
+    "D100",  # missing docstring in public module
+    "D104",  # missing docstring in public package
+    "S101",  # use of assert (we use assertions as preconditions)
+]
+
+fixable = ["ALL"]
+unfixable = []
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.per-file-ignores]
+"tests/**/*.py" = [
+    "S101",  # assert is fine in tests
+    "D",     # don't require docstrings in tests
+    "ARG",   # unused arguments are common in fixtures
+]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-format = true
