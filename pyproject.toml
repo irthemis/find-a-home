@@ -4,14 +4,29 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "python-dotenv>=1.0",
+    "requests>=2.33.1",
+    "selenium>=4.41.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
 [dependency-groups]
 dev = [
     "mypy>=1.19.1",
+    "pytest>=8.0",
     "ruff>=0.15.7",
-    "selenium>=4.41.0",
+    "types-requests>=2.33.0.20260327",
 ]
+
+[project.scripts]
+find-a-home = "cli.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cli", "mortgage_tools", "real_estate"]
 
 [tool.mypy]
 strict = true
